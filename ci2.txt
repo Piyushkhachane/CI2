@@ -1,0 +1,63 @@
+#Concatlmpl.java
+import java.rmi.*;
+import java.rmi.server.*;
+
+public class ConcatImpl extends UnicastRemoteObject implements ConcatInterface {
+
+    protected ConcatImpl() throws RemoteException {
+        super();
+    }
+
+    public String concatenate(String str1, String str2) throws RemoteException {
+        return str1 + str2;
+    }
+}
+
+#ConcatInterface.java
+import java.rmi.*;
+
+public interface ConcatInterface extends Remote {
+    String concatenate(String str1, String str2) throws RemoteException;
+}
+
+#RMIClient.java
+import java.rmi.Naming;
+import java.util.*;
+
+public class RMIClient {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        System.out.print("Enter first string: ");
+        String str1 = scanner.nextLine();   
+        System.out.print("Enter second string: ");
+        String str2 = scanner.nextLine();
+        try {
+            ConcatInterface stub = (ConcatInterface)
+                    Naming.lookup("rmi://localhost/ConcatService");
+
+
+            String result = stub.concatenate(str1, str2);
+
+            System.out.println("Result: " + result);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+#RMIServer.java
+import java.rmi.Naming;
+
+public class RMIServer {
+    public static void main(String[] args) {
+        try {
+            ConcatImpl obj = new ConcatImpl();
+
+            Naming.rebind("rmi://localhost/ConcatService", obj);
+
+            System.out.println("Server is running...");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
